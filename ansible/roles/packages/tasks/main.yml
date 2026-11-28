@@ -1,8 +1,8 @@
 ---
 - name: Install Ghostty PPA definition (embedded public key; opt in)
   ansible.builtin.copy:
-    src: "{{ repo }}/os/ubuntu/apt/mkasberg-ubuntu-ghostty-ubuntu-stonking.sources"
-    dest: /etc/apt/sources.list.d/mkasberg-ubuntu-ghostty-ubuntu-stonking.sources
+    src: "{{ repo }}/os/ubuntu/releases/{{ ansible_facts['distribution_version'] }}/apt/ghostty.sources"
+    dest: /etc/apt/sources.list.d/mkasberg-ubuntu-ghostty-ubuntu-{{ ubuntu_release.codename }}.sources
     mode: '0644'
   register: ghostty_ppa
   when: use_ghostty_ppa | bool
@@ -12,7 +12,7 @@
   when: ghostty_ppa.changed | default(false) and not ansible_check_mode
 - name: Install base packages
   ansible.builtin.apt:
-    name: "{{ base_packages }}"
+    name: "{{ base_packages + ubuntu_release.extra_packages }}"
     state: present
     update_cache: true
     cache_valid_time: 3600

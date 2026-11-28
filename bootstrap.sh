@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 [[ $EUID != 0 ]] || { echo 'Run as your desktop user, not root.' >&2; exit 1; }
 . /etc/os-release
-[[ $ID == ubuntu && $VERSION_ID == 26.10 && $(uname -m) == x86_64 ]] || { echo 'Only Ubuntu 26.10 x86_64 is implemented.' >&2; exit 1; }
+[[ $ID == ubuntu && ( $VERSION_ID == 26.04 || $VERSION_ID == 26.10 ) && $(uname -m) == x86_64 ]] || { echo 'Only Ubuntu 26.04 or 26.10 x86_64 is implemented.' >&2; exit 1; }
 phase=both
 if [[ ${1:-} == --system-only ]]; then phase=system; shift; elif [[ ${1:-} == --user-only ]]; then phase=user; shift; fi
 for arg in "$@"; do

@@ -1,0 +1,6 @@
+codename: resolute
+gnome_major: 50
+extra_packages: []
+skip_dconf:
+- mutter
+- shell_extensions

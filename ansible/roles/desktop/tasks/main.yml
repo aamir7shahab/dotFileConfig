@@ -38,7 +38,7 @@
   register: dconf_merge
   changed_when: dconf_merge.stdout == 'changed'
   loop: *dconf_paths
-  when: apply_desktop | bool and not ansible_check_mode and (lookup('file', repo + '/os/ubuntu/gnome/' + item.file + '.dconf') | trim | length > 0)
+  when: apply_desktop | bool and not ansible_check_mode and item.file not in ubuntu_release.skip_dconf and (lookup('file', repo + '/os/ubuntu/gnome/' + item.file + '.dconf') | trim | length > 0)
 - name: Restore default browser only when Chrome exists
   ansible.builtin.stat:
     path: /usr/share/applications/google-chrome.desktop

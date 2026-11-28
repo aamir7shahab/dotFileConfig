@@ -1,6 +1,6 @@
 # dotFileConfig — Ubuntu workstation starter
 
-Captured from Ubuntu 26.10 x86_64 / GNOME 51. Run from your normal desktop account. Only this OS is implemented. Existing repo files should be merged on a separate branch, not overwritten blindly.
+Captured from Ubuntu 26.10 x86_64 / GNOME 51. Run from your normal desktop account. Ubuntu 26.04 LTS and 26.10 x86_64 have release profiles; 26.04 is not runtime-tested. Existing repo files should be merged on a separate branch, not overwritten blindly.
 
 ## Usage
 
@@ -36,3 +36,7 @@ Run bootstrap from your normal desktop account. It invokes the system playbook o
 - `ansible/site.yml` is now a user-only compatibility entry point; use bootstrap for both phases.
 
 System phase stops on failure before user phase starts. Existing shell changes are skipped in check mode. Desktop-only tags may still prompt for sudo with the combined wrapper; use `--user-only --tags desktop` to avoid this. Runtime, release verification and full idempotency tests remain pending.
+
+## Ubuntu multi-version support (v1.3, experimental)
+
+Bootstrap detects Ubuntu 26.04 (resolute, GNOME 50) or 26.10 (stonking, GNOME 51). Both phases load the corresponding profile in `os/ubuntu/releases/`. Common packages and dotfiles are shared; release-specific extra packages and Ghostty PPA definitions are separate. Ubuntu repository Ghostty remains the default. Third-party repositories remain opt-in and require independent trust review. On 26.04 the GNOME 51 Mutter and shell-extension configuration groups are intentionally not restored; other captured GNOME preferences are candidates for compatibility testing. Use `-e apply_desktop=false` to skip desktop settings. Never reuse a different Ubuntu release's APT suite. The original captured PPA source is retained as a reference only. Existing unrelated APT sources are not removed or migrated by this script. APT package versions follow the selected OS repositories; exact application versions may differ. Pop!_OS remains unsupported. Clean VM installation and idempotency tests are pending for both Ubuntu releases; 26.10 v1.2 passed partial check mode.

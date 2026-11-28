@@ -22,11 +22,21 @@
       ansible.builtin.assert:
         that:
           - ansible_facts['distribution'] == 'Ubuntu'
-          - ansible_facts['distribution_version'] == '26.10'
+          - ansible_facts['distribution_version'] in ['26.04', '26.10']
           - ansible_facts['architecture'] == 'x86_64'
           - ansible_facts['user_uid'] == 0
           - desktop_user is defined
           - desktop_user | default('root') != 'root'
+      tags: always
+    - name: Load Ubuntu release profile
+      ansible.builtin.include_vars:
+        file: "{{ repo }}/os/ubuntu/releases/{{ ansible_facts['distribution_version'] }}/profile.yml"
+        name: ubuntu_release
+      tags: always
+    - name: Verify release codename
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution_release'] == ubuntu_release.codename
       tags: always
     - name: Resolve desktop account
       ansible.builtin.getent:
