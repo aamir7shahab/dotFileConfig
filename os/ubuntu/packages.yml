@@ -1,0 +1,40 @@
+base_packages:
+- git
+- curl
+- ca-certificates
+- gnupg
+- fontconfig
+- unzip
+- zsh
+- zsh-autosuggestions
+- zsh-syntax-highlighting
+- fzf
+- zoxide
+- ripgrep
+- fd-find
+- lazygit
+- neovim
+- nodejs
+- npm
+- python3
+- python3-venv
+- build-essential
+- tree-sitter-cli
+- sqlite3
+- libsqlite3-dev
+- imagemagick
+- wl-clipboard
+- xclip
+- dconf-cli
+- gnome-shell-extension-manager
+- snapd
+- ghostty
+vendor_packages:
+- code
+- google-chrome-stable
+- chatgpt
+snap_packages:
+- firefox
+- slack
+fzf_tab_commit: 24105b15714bfec37989ed5c5b6e60f572253019
+starship_version: 1.27.0

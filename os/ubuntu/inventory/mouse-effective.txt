@@ -1,0 +1,10 @@
+org.gnome.desktop.peripherals.mouse accel-profile 'default'
+org.gnome.desktop.peripherals.mouse custom-accel-config {'pointer-step': <1.0>, 'pointer-speeds': <[0.0, 1.0]>}
+org.gnome.desktop.peripherals.mouse double-click 400
+org.gnome.desktop.peripherals.mouse drag-threshold 8
+org.gnome.desktop.peripherals.mouse left-handed false
+org.gnome.desktop.peripherals.mouse middle-click-emulation false
+org.gnome.desktop.peripherals.mouse natural-scroll false
+org.gnome.desktop.peripherals.mouse scroll-wheel-emulation-button 0
+org.gnome.desktop.peripherals.mouse scroll-wheel-emulation-button-lock false
+org.gnome.desktop.peripherals.mouse speed 0.0

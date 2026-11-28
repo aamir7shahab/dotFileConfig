@@ -1,0 +1,14 @@
+*.bak
+*~
+.env
+.env.*
+*.pem
+*.key
+*.tar.gz
+*.zip
+**/.git/
+**/globalStorage/
+**/workspaceStorage/
+**/History/
+**/.zsh_history
+**/.bash_history
