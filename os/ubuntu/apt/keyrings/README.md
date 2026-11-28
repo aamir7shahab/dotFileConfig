@@ -1,0 +1,1 @@
+Public keyrings copied from existing Ubuntu installation. Primary fingerprints pinned in packages role. Verify against vendor-published fingerprints before trusting; rotate keys through reviewed changes. No private keys are included.

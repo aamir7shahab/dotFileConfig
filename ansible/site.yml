@@ -1,0 +1,39 @@
+---
+- name: Personal Ubuntu workstation
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars_files:
+    - ../os/ubuntu/packages.yml
+  vars:
+    repo: "{{ playbook_dir }}/.."
+    home: "{{ ansible_env.HOME }}"
+    install_vendor_apps: false
+    use_ghostty_ppa: false
+    install_fingerprint: false
+    install_snaps: true
+    apply_desktop: true
+    restore_nvim_plugins: false
+    nerd_fonts_version: '3.4.0'
+    nerd_fonts_sha256: '76f05ff3ace48a464a6ca57977998784ff7bdbb65a6d915d7e401cd3927c493c'
+    starship_release_url: 'https://github.com/starship/starship/releases/download/v{{ starship_version }}/starship-x86_64-unknown-linux-musl.tar.gz'
+  pre_tasks:
+    - name: Restrict supported OS and prevent root execution
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version == '26.10'
+          - ansible_architecture == 'x86_64'
+          - ansible_user_uid != 0
+      tags: always
+  roles:
+    - role: packages
+      tags: [packages, terminal, development]
+    - role: terminal
+      tags: [terminal]
+    - role: development
+      tags: [development]
+    - role: desktop
+      tags: [desktop]
+    - role: hardware
+      tags: [hardware]

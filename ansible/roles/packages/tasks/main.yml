@@ -1,0 +1,76 @@
+---
+- name: Install Ghostty PPA definition (embedded public key; opt in)
+  become: true
+  ansible.builtin.copy:
+    src: "{{ repo }}/os/ubuntu/apt/mkasberg-ubuntu-ghostty-ubuntu-stonking.sources"
+    dest: /etc/apt/sources.list.d/mkasberg-ubuntu-ghostty-ubuntu-stonking.sources
+    mode: '0644'
+  register: ghostty_ppa
+  when: use_ghostty_ppa | bool
+- name: Refresh APT cache after PPA change
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+  when: ghostty_ppa.changed | default(false) and not ansible_check_mode
+- name: Install base packages
+  become: true
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+- name: Select PPA Ghostty candidate when explicitly enabled
+  become: true
+  ansible.builtin.apt:
+    name: ghostty
+    state: latest
+  when: use_ghostty_ppa | bool and not ansible_check_mode
+- name: Verify bundled vendor public keys against captured fingerprints
+  ansible.builtin.shell: |
+    set -o pipefail
+    gpg --batch --show-keys --with-colons {{ (repo + '/os/ubuntu/apt/keyrings/' + item.name) | quote }} | awk -F: '$1=="pub"{p=1;next} p && $1=="fpr"{print $10;p=0}'
+  args:
+    executable: /bin/bash
+  loop: &vendor_keys
+    - {name: chatgpt-archive-keyring.gpg, fingerprint: 3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4}
+    - {name: google-chrome.gpg, fingerprint: EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796}
+    - {name: microsoft.gpg, fingerprint: BC528686B50D79E339D3721CEB3E94ADBE1229CF}
+  register: key_check
+  changed_when: false
+  failed_when: key_check.rc != 0 or key_check.stdout != item.fingerprint
+  when: install_vendor_apps | bool and not ansible_check_mode
+- name: Install verified bundled vendor keyrings
+  become: true
+  ansible.builtin.copy:
+    src: "{{ repo }}/os/ubuntu/apt/keyrings/{{ item.name }}"
+    dest: "/usr/share/keyrings/{{ item.name }}"
+    mode: '0644'
+    backup: true
+  loop: *vendor_keys
+  when: install_vendor_apps | bool and not ansible_check_mode
+- name: Install vendor repository definitions
+  become: true
+  ansible.builtin.copy:
+    src: "{{ repo }}/os/ubuntu/apt/{{ item }}.sources"
+    dest: "/etc/apt/sources.list.d/{{ item }}.sources"
+    mode: '0644'
+  loop: [chatgpt, google-chrome, vscode]
+  when: install_vendor_apps | bool and not ansible_check_mode
+- name: Install vendor applications
+  become: true
+  ansible.builtin.apt:
+    name: "{{ vendor_packages }}"
+    state: present
+    update_cache: true
+  when: install_vendor_apps | bool and not ansible_check_mode
+- name: Read installed snaps
+  ansible.builtin.command: snap list
+  register: installed_snaps
+  changed_when: false
+  when: install_snaps | bool and not ansible_check_mode
+- name: Install selected snaps if missing
+  become: true
+  ansible.builtin.command: "snap install {{ item }}"
+  loop: "{{ snap_packages }}"
+  register: snap_install
+  when: install_snaps | bool and not ansible_check_mode and item not in (installed_snaps.stdout_lines | default([]) | map('regex_replace', ' +.*$', '') | list)

@@ -1,0 +1,39 @@
+Ghostty 1.4.0
+
+Ve
+=== starship ===
+starship 1.27.0
+branch:main
+commit_hash:f8e4e21
+build_time:2026-10-17 09:20:07 +00:00
+build_env:rustc 1.99.1 (58cf8f9c3 2026-10-13),
+
+=== zsh ===
+zsh 5.9 (x86_64-ubuntu-linux-gnu)
+
+=== fzf ===
+0.74.1 (debian)
+
+=== zoxide ===
+zoxide 0.10.0
+
+=== lazygit ===
+commit=, build date=, build source='debian', version='0.57.0+ds1-1', os=linux, arch=amd64, git version=2.55.0
+
+=== nvim ===
+NVIM v0.12.4
+Build type: Release
+LuaJIT 2.1.1761786044
+Run "nvim -V1 -v" for more info
+
+=== node ===
+v24.19.0
+
+=== npm ===
+11.16.0
+
+=== python3 ===
+Python 3.14.8
+
+=== git ===
+git version 2.55.0

@@ -1,0 +1,36 @@
+---
+- name: Create application config directories
+  ansible.builtin.file:
+    path: "{{ home }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop: [.config/nvim, .config/Code/User/snippets]
+- name: Restore Neovim config without deleting unrelated files
+  ansible.builtin.copy:
+    src: "{{ repo }}/common/nvim/"
+    dest: "{{ home }}/.config/nvim/"
+    backup: true
+  when: not ansible_check_mode
+- name: Restore VS Code user settings and snippets
+  ansible.builtin.copy:
+    src: "{{ repo }}/common/vscode/{{ item }}"
+    dest: "{{ home }}/.config/Code/User/{{ item }}"
+    backup: true
+  loop: [settings.json, tasks.json, snippets/]
+  when: not ansible_check_mode
+- name: Check VS Code executable
+  ansible.builtin.stat:
+    path: /usr/bin/code
+  register: vscode
+- name: Read installed extensions
+  ansible.builtin.command: code --list-extensions
+  register: current_extensions
+  changed_when: false
+  when: vscode.stat.exists and not ansible_check_mode
+- name: Install missing VS Code extensions
+  ansible.builtin.command: "code --install-extension {{ item }}"
+  loop: "{{ lookup('file', repo + '/common/vscode/extensions.txt').splitlines() }}"
+  when: vscode.stat.exists and not ansible_check_mode and item.split('@')[0] | lower not in (current_extensions.stdout_lines | default([]) | map('lower') | list)
+- name: Restore locked Neovim plugins (optional network operation)
+  ansible.builtin.command: nvim --headless '+Lazy! restore' +qa
+  when: restore_nvim_plugins | bool and not ansible_check_mode

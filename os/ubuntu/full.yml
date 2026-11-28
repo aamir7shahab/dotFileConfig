@@ -1,0 +1,4 @@
+install_vendor_apps: true
+use_ghostty_ppa: true
+restore_nvim_plugins: true
+install_fingerprint: false

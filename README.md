@@ -1,1 +1,26 @@
-# dotFileConfig
+# dotFileConfig — Ubuntu workstation starter
+
+Captured from Ubuntu 26.10 x86_64 / GNOME 51. Run from your normal desktop account. Only this OS is implemented. Existing repo files should be merged on a separate branch, not overwritten blindly.
+
+## Usage
+
+```bash
+./bootstrap.sh --check
+./bootstrap.sh
+./bootstrap.sh --tags terminal
+./bootstrap.sh -e use_ghostty_ppa=true
+./bootstrap.sh -e install_vendor_apps=true
+./bootstrap.sh -e install_fingerprint=true --tags hardware
+```
+
+Check mode is partial: it previews supported package/file tasks, skips network operations and configuration writes. Install ansible-core first. Default uses Ubuntu Ghostty, not PPA; opt in for captured PPA. Vendor applications are opt-in; bundled public keyrings are checked against fingerprints captured from the existing workstation and installed before APT sources. Independently verify vendor fingerprints before enabling this option. Do not disable signature verification. Upstream Starship 1.27.0 and Nerd Fonts 3.4.0 download URLs are not live verified; font version is a chosen baseline, not recovered. Review release artifacts and checksums before execution. Snap installs may need manual intervention. No AWS CLI, Docker, Terraform, or Kubernetes tools added.
+
+GNOME dconf is merged, not reset. Desktop task requires logged-in GNOME session; skip with `-e apply_desktop=false`. V-Shell preferences are captured but its extension must be installed manually if desired and is not enabled by automation. Built-in extension activation is left to Ubuntu. Monitor XML is reference-only (redacted); configure displays manually. Fingerprint role installs packages only; enroll manually and use pam-auth-update if needed. Original exact PAM settings are not applied. Default browser restored if Chrome installed; Codex protocol handler left to app registration.
+
+VS Code theme and icon theme use built-in fallbacks because captured extensions do not include the original themes. Fonts use JetBrainsMono Nerd Font; paste warning restored to auto; machine-specific Mac path removed. Shell guards missing plugins and AWS completion. Neovim files and lockfile retained, including upstream license; plugin restoration optional via `-e restore_nvim_plugins=true`. Existing files backed up before copy, but GNOME settings are only backed up on first run and no full rollback is implemented. Some commands report changes even when already configured; full idempotency not established.
+
+`./scripts/backup.sh` creates a private snapshot. Review before publishing; never commit snapshot wholesale. No automatic push or sync implemented. No clean OS execution has been performed. Inspect all files, keys, release sources and Ansible tasks before running. Test in VM first.
+
+## Full profile (experimental)
+
+After independently reviewing the third-party repository trust, use `./bootstrap.sh -e @os/ubuntu/full.yml` in a clean Ubuntu VM. This opts into vendor applications, Ghostty PPA and Neovim plugin restoration. Fingerprint remains optional. OpenAI signing key was captured locally; verify independently before enabling. Starship downloads use upstream SHA256 sidecar; Nerd Fonts 3.4.0 uses a SHA256 corroborated by Chocolatey package test logs, not independently retrieved from upstream. Starship installs in ~/.local/bin; ensure it precedes /usr/local/bin on PATH if both exist. Check mode remains partial. GNOME merge compares captured keys only; unrelated keys are retained. V-Shell installation and full rollback remain manual. Runtime and idempotency testing pending.

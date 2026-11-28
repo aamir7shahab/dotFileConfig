@@ -1,0 +1,74 @@
+---
+- name: Create configuration directories
+  ansible.builtin.file:
+    path: "{{ home }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop: [.config, .config/ghostty, .config/zsh/plugins, .local/bin, .local/share/fonts/JetBrainsMono, .cache/dotfiles]
+- name: Install Starship release archive
+  ansible.builtin.get_url:
+    url: "{{ starship_release_url }}"
+    checksum: "sha256:{{ starship_release_url }}.sha256"
+    dest: "{{ home }}/.cache/dotfiles/starship-{{ starship_version }}.tar.gz"
+    mode: '0600'
+  when: not ansible_check_mode
+- name: Extract Starship as desktop user
+  ansible.builtin.unarchive:
+    src: "{{ home }}/.cache/dotfiles/starship-{{ starship_version }}.tar.gz"
+    dest: "{{ home }}/.cache/dotfiles"
+    remote_src: true
+  when: not ansible_check_mode
+- name: Install Starship executable for desktop user
+  ansible.builtin.copy:
+    src: "{{ home }}/.cache/dotfiles/starship"
+    dest: "{{ home }}/.local/bin/starship"
+    remote_src: true
+    mode: '0755'
+  when: not ansible_check_mode
+- name: Download Nerd Fonts release
+  ansible.builtin.get_url:
+    url: "https://github.com/ryanoasis/nerd-fonts/releases/download/v{{ nerd_fonts_version }}/JetBrainsMono.zip"
+    checksum: "sha256:{{ nerd_fonts_sha256 }}"
+    dest: "{{ home }}/.cache/dotfiles/JetBrainsMono-{{ nerd_fonts_version }}.zip"
+    mode: '0600'
+  when: not ansible_check_mode
+- name: Extract Nerd Fonts
+  ansible.builtin.unarchive:
+    src: "{{ home }}/.cache/dotfiles/JetBrainsMono-{{ nerd_fonts_version }}.zip"
+    dest: "{{ home }}/.local/share/fonts/JetBrainsMono"
+    remote_src: true
+  register: fonts
+  when: not ansible_check_mode
+- name: Refresh font cache
+  ansible.builtin.command: fc-cache -f
+  when: fonts.changed | default(false)
+- name: Create fd alias executable link
+  ansible.builtin.file:
+    src: /usr/bin/fdfind
+    dest: "{{ home }}/.local/bin/fd"
+    state: link
+  when: not ansible_check_mode
+- name: Install pinned fzf-tab
+  ansible.builtin.git:
+    repo: https://github.com/Aloxaf/fzf-tab.git
+    dest: "{{ home }}/.config/zsh/plugins/fzf-tab"
+    version: "{{ fzf_tab_commit }}"
+    force: false
+  when: not ansible_check_mode
+- name: Copy terminal settings with backups
+  ansible.builtin.copy:
+    src: "{{ repo }}/{{ item.src }}"
+    dest: "{{ home }}/{{ item.dest }}"
+    backup: true
+    mode: '0644'
+  loop:
+    - {src: common/ghostty/config, dest: .config/ghostty/config}
+    - {src: common/starship/starship.toml, dest: .config/starship.toml}
+    - {src: os/ubuntu/zsh/.zshrc, dest: .zshrc}
+  when: not ansible_check_mode or (home + '/' + (item.dest | dirname)) is directory
+- name: Set login shell
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_user_id }}"
+    shell: /usr/bin/zsh
+  when: not ansible_check_mode
