@@ -66,9 +66,3 @@
     - {src: common/starship/starship.toml, dest: .config/starship.toml}
     - {src: os/ubuntu/zsh/.zshrc, dest: .zshrc}
   when: not ansible_check_mode or (home + '/' + (item.dest | dirname)) is directory
-- name: Set login shell
-  become: true
-  ansible.builtin.user:
-    name: "{{ ansible_user_id }}"
-    shell: /usr/bin/zsh
-  when: not ansible_check_mode

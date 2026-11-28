@@ -2,8 +2,8 @@
 - name: Require running GNOME desktop session for desktop settings
   ansible.builtin.assert:
     that:
-      - "'GNOME' in (ansible_env.XDG_CURRENT_DESKTOP | default(''))"
-      - ansible_env.DBUS_SESSION_BUS_ADDRESS is defined
+      - "'GNOME' in (ansible_facts['env'].XDG_CURRENT_DESKTOP | default(''))"
+      - ansible_facts['env'].DBUS_SESSION_BUS_ADDRESS is defined
     fail_msg: Run from a GNOME desktop terminal or use -e apply_desktop=false.
   when: apply_desktop | bool and not ansible_check_mode
 - name: Read current dconf settings

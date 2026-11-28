@@ -1,10 +1,9 @@
 ---
 - name: Install optional fingerprint support on matching ThinkPad
-  become: true
   ansible.builtin.apt:
     name: [fprintd, libpam-fprintd]
     state: present
-  when: install_fingerprint | bool and ansible_product_name == '21SXS0SV00'
+  when: install_fingerprint | bool and ansible_facts['product_name'] == '21SXS0SV00'
 - name: Explain manual enrollment and PAM verification
   ansible.builtin.debug:
     msg: Run fprintd-enroll and use pam-auth-update to enable fingerprint authentication if needed. Keep password access. Do not restore redacted monitor XML.

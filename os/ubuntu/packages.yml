@@ -1,5 +1,6 @@
 base_packages:
 - git
+- gh
 - curl
 - ca-certificates
 - gnupg

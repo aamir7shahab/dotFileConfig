@@ -1,6 +1,5 @@
 ---
 - name: Install Ghostty PPA definition (embedded public key; opt in)
-  become: true
   ansible.builtin.copy:
     src: "{{ repo }}/os/ubuntu/apt/mkasberg-ubuntu-ghostty-ubuntu-stonking.sources"
     dest: /etc/apt/sources.list.d/mkasberg-ubuntu-ghostty-ubuntu-stonking.sources
@@ -8,19 +7,16 @@
   register: ghostty_ppa
   when: use_ghostty_ppa | bool
 - name: Refresh APT cache after PPA change
-  become: true
   ansible.builtin.apt:
     update_cache: true
   when: ghostty_ppa.changed | default(false) and not ansible_check_mode
 - name: Install base packages
-  become: true
   ansible.builtin.apt:
     name: "{{ base_packages }}"
     state: present
     update_cache: true
     cache_valid_time: 3600
 - name: Select PPA Ghostty candidate when explicitly enabled
-  become: true
   ansible.builtin.apt:
     name: ghostty
     state: latest
@@ -40,7 +36,6 @@
   failed_when: key_check.rc != 0 or key_check.stdout != item.fingerprint
   when: install_vendor_apps | bool and not ansible_check_mode
 - name: Install verified bundled vendor keyrings
-  become: true
   ansible.builtin.copy:
     src: "{{ repo }}/os/ubuntu/apt/keyrings/{{ item.name }}"
     dest: "/usr/share/keyrings/{{ item.name }}"
@@ -49,7 +44,6 @@
   loop: *vendor_keys
   when: install_vendor_apps | bool and not ansible_check_mode
 - name: Install vendor repository definitions
-  become: true
   ansible.builtin.copy:
     src: "{{ repo }}/os/ubuntu/apt/{{ item }}.sources"
     dest: "/etc/apt/sources.list.d/{{ item }}.sources"
@@ -57,7 +51,6 @@
   loop: [chatgpt, google-chrome, vscode]
   when: install_vendor_apps | bool and not ansible_check_mode
 - name: Install vendor applications
-  become: true
   ansible.builtin.apt:
     name: "{{ vendor_packages }}"
     state: present
@@ -69,7 +62,6 @@
   changed_when: false
   when: install_snaps | bool and not ansible_check_mode
 - name: Install selected snaps if missing
-  become: true
   ansible.builtin.command: "snap install {{ item }}"
   loop: "{{ snap_packages }}"
   register: snap_install
