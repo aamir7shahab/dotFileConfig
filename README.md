@@ -1,6 +1,6 @@
 # dotFileConfig — Ubuntu workstation starter
 
-Captured from Ubuntu 26.10 x86_64 / GNOME 51. Run from your normal desktop account. Only this OS is implemented. Existing repo files should be merged on a separate branch, not overwritten blindly.
+Captured from Ubuntu 26.10 x86_64 / GNOME 51. Run from your normal desktop account. Ubuntu 26.04 LTS and 26.10 x86_64 have release profiles; 26.04 is not runtime-tested. Existing repo files should be merged on a separate branch, not overwritten blindly.
 
 ## Usage
 
@@ -24,3 +24,19 @@ VS Code theme and icon theme use built-in fallbacks because captured extensions 
 ## Full profile (experimental)
 
 After independently reviewing the third-party repository trust, use `./bootstrap.sh -e @os/ubuntu/full.yml` in a clean Ubuntu VM. This opts into vendor applications, Ghostty PPA and Neovim plugin restoration. Fingerprint remains optional. OpenAI signing key was captured locally; verify independently before enabling. Starship downloads use upstream SHA256 sidecar; Nerd Fonts 3.4.0 uses a SHA256 corroborated by Chocolatey package test logs, not independently retrieved from upstream. Starship installs in ~/.local/bin; ensure it precedes /usr/local/bin on PATH if both exist. Check mode remains partial. GNOME merge compares captured keys only; unrelated keys are retained. V-Shell installation and full rollback remain manual. Runtime and idempotency testing pending.
+
+## Split-phase bootstrap (v1.2, experimental)
+
+Run bootstrap from your normal desktop account. It invokes the system playbook once via interactive sudo, then the user playbook without sudo. Review and trust the entire checkout, inventory, configuration and arguments before executing the system phase as root; never run untrusted branches or use sudo on the complete bootstrap. No PAM, sudoers or sudo alternatives modifications are needed. GitHub CLI is installed with base packages; authentication remains manual.
+
+- `./bootstrap.sh --check` previews both phases (partial check mode).
+- `./bootstrap.sh --system-only --check` previews system tasks only.
+- `./bootstrap.sh --user-only --check` previews user tasks only; install dependencies first for actual execution.
+- `./bootstrap.sh -e @os/ubuntu/full.yml` opts into the experimental full profile after repository trust review.
+- `ansible/site.yml` is now a user-only compatibility entry point; use bootstrap for both phases.
+
+System phase stops on failure before user phase starts. Existing shell changes are skipped in check mode. Desktop-only tags may still prompt for sudo with the combined wrapper; use `--user-only --tags desktop` to avoid this. Runtime, release verification and full idempotency tests remain pending.
+
+## Ubuntu multi-version support (v1.3, experimental)
+
+Bootstrap detects Ubuntu 26.04 (resolute, GNOME 50) or 26.10 (stonking, GNOME 51). Both phases load the corresponding profile in `os/ubuntu/releases/`. Common packages and dotfiles are shared; release-specific extra packages and Ghostty PPA definitions are separate. Ubuntu repository Ghostty remains the default. Third-party repositories remain opt-in and require independent trust review. On 26.04 the GNOME 51 Mutter and shell-extension configuration groups are intentionally not restored; other captured GNOME preferences are candidates for compatibility testing. Use `-e apply_desktop=false` to skip desktop settings. Never reuse a different Ubuntu release's APT suite. The original captured PPA source is retained as a reference only. Existing unrelated APT sources are not removed or migrated by this script. APT package versions follow the selected OS repositories; exact application versions may differ. Pop!_OS remains unsupported. Clean VM installation and idempotency tests are pending for both Ubuntu releases; 26.10 v1.2 passed partial check mode.

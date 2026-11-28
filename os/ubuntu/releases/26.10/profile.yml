@@ -1,0 +1,4 @@
+codename: stonking
+gnome_major: 51
+extra_packages: []
+skip_dconf: []

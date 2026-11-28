@@ -1,0 +1,62 @@
+---
+- name: Ubuntu workstation system phase
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars_files:
+    - ../os/ubuntu/packages.yml
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    repo: "{{ playbook_dir }}/.."
+    install_vendor_apps: false
+    use_ghostty_ppa: false
+    install_fingerprint: false
+    install_snaps: true
+    apply_desktop: true
+    restore_nvim_plugins: false
+    nerd_fonts_version: '3.4.0'
+    nerd_fonts_sha256: '76f05ff3ace48a464a6ca57977998784ff7bdbb65a6d915d7e401cd3927c493c'
+    starship_release_url: 'https://github.com/starship/starship/releases/download/v{{ starship_version }}/starship-x86_64-unknown-linux-musl.tar.gz'
+  pre_tasks:
+    - name: Validate Ubuntu platform and execution identity
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_version'] in ['26.04', '26.10']
+          - ansible_facts['architecture'] == 'x86_64'
+          - ansible_facts['user_uid'] == 0
+          - desktop_user is defined
+          - desktop_user | default('root') != 'root'
+      tags: always
+    - name: Load Ubuntu release profile
+      ansible.builtin.include_vars:
+        file: "{{ repo }}/os/ubuntu/releases/{{ ansible_facts['distribution_version'] }}/profile.yml"
+        name: ubuntu_release
+      tags: always
+    - name: Verify release codename
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution_release'] == ubuntu_release.codename
+      tags: always
+    - name: Resolve desktop account
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ desktop_user }}"
+      tags: always
+    - name: Reject root-equivalent desktop account
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['getent_passwd'][desktop_user][1] | int >= 1000
+      tags: always
+  roles:
+    - role: packages
+      tags: [packages, terminal, development]
+    - role: hardware
+      tags: [hardware]
+  tasks:
+    - name: Set desktop user login shell
+      ansible.builtin.user:
+        name: "{{ desktop_user }}"
+        shell: /usr/bin/zsh
+      when: not ansible_check_mode
+      tags: [terminal]
