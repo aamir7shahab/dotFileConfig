@@ -1,0 +1,64 @@
+---
+- name: Verify Microsoft signing key
+  ansible.builtin.shell: |
+    set -o pipefail
+    gpg --batch --show-keys --with-colons \
+      {{ (repo + '/os/ubuntu/apt/keyrings/microsoft.gpg') | quote }} |
+      awk -F: '$1=="pub"{p=1;next} p && $1=="fpr"{print $10;p=0}'
+  args:
+    executable: /bin/bash
+  register: microsoft_key
+  changed_when: false
+  failed_when: >
+    microsoft_key.rc != 0 or
+    microsoft_key.stdout != 'BC528686B50D79E339D3721CEB3E94ADBE1229CF'
+  check_mode: false
+
+- name: Install Microsoft signing key
+  ansible.builtin.copy:
+    src: "{{ repo }}/os/ubuntu/apt/keyrings/microsoft.gpg"
+    dest: /usr/share/keyrings/microsoft.gpg
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+
+- name: Configure official VS Code repository
+  ansible.builtin.copy:
+    src: "{{ repo }}/os/ubuntu/apt/vscode.sources"
+    dest: /etc/apt/sources.list.d/vscode.sources
+    owner: root
+    group: root
+    mode: '0644'
+  register: vscode_repository
+
+- name: Prefer official Microsoft VS Code packages
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/code
+    content: |
+      Package: code
+      Pin: origin "packages.microsoft.com"
+      Pin-Priority: 999
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Configure VS Code repository installation preference
+  ansible.builtin.debconf:
+    name: code
+    question: code/add-microsoft-repo
+    value: 'true'
+    vtype: boolean
+  when: not ansible_check_mode
+
+- name: Refresh APT package cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: "{{ 0 if vscode_repository.changed else 3600 }}"
+  when: not ansible_check_mode
+
+- name: Install VS Code
+  ansible.builtin.apt:
+    name: code
+    state: present
+  when: not ansible_check_mode

@@ -12,3 +12,38 @@
 **/History/
 **/.zsh_history
 **/.bash_history
+
+# ── Security and credentials ─────────────────────────
+**/.aws/
+**/.ssh/
+**/.gnupg/
+**/.kube/
+**/.azure/
+**/.config/gcloud/
+**/.netrc
+**/.git-credentials
+**/.npmrc
+**/credentials.json
+**/auth.json
+**/.credentials.json
+**/.claude.json
+**/vault-password*
+**/.vault_pass*
+**/*.p12
+**/*.pfx
+
+# ── AI tools and session data ────────────────────────
+**/.claude/
+**/.codex/
+**/Google/Chrome/
+**/google-chrome/
+**/BraveSoftware/
+**/Slack/
+**/Postman/
+
+# ── Development artifacts ───────────────────────────
+**/__pycache__/
+**/.venv/
+**/node_modules/
+**/.pytest_cache/
+*.retry

@@ -1,0 +1,42 @@
+# Ghostty — clean, translucent setup
+
+# ── Theme & transparency ─────────────────────────────
+theme = Catppuccin Mocha
+background-opacity = 0.8
+background-blur = 20
+window-theme = ghostty
+
+# ── Splits ───────────────────────────────────────────
+split-divider-color = #b4befe
+unfocused-split-opacity = 0.6
+unfocused-split-fill = #11111b
+
+# ── Font ─────────────────────────────────────────────
+font-family = JetBrainsMono Nerd Font
+font-size = 10
+adjust-cell-height = 10%
+
+# ── Window ───────────────────────────────────────────
+window-decoration = client
+gtk-titlebar = false
+window-padding-x = 12
+window-padding-y = 10
+window-padding-balance = true
+window-save-state = always
+window-width = 120
+window-height = 34
+
+# ── Cursor ───────────────────────────────────────────
+cursor-style = bar
+cursor-style-blink = true
+shell-integration-features = no-cursor
+
+# ── Behaviour ────────────────────────────────────────
+mouse-hide-while-typing = true
+copy-on-select = clipboard
+confirm-close-surface = false
+
+# ── Window splits ────────────────────────────────────
+keybind = ctrl+d=new_split:right
+keybind = ctrl+shift+d=new_split:down
+keybind = ctrl+shift+x=close_surface

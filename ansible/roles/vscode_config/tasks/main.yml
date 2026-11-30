@@ -1,0 +1,108 @@
+---
+- name: Create VS Code user configuration directories
+  ansible.builtin.file:
+    path: "{{ home }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - .config/Code/User
+    - .config/Code/User/snippets
+
+- name: Restore VS Code settings and snippets
+  ansible.builtin.copy:
+    src: "{{ repo }}/common/vscode/{{ item }}"
+    dest: "{{ home }}/.config/Code/User/{{ item }}"
+    backup: true
+  loop:
+    - settings.json
+    - tasks.json
+    - snippets/
+  when: not ansible_check_mode
+
+- name: Check VS Code executable
+  ansible.builtin.stat:
+    path: /usr/bin/code
+  register: vscode_executable
+
+- name: Require VS Code installation
+  ansible.builtin.assert:
+    that:
+      - vscode_executable.stat.exists
+    fail_msg: "Install VS Code using the system playbook first."
+
+- name: Read pinned VS Code extensions
+  ansible.builtin.set_fact:
+    vscode_pinned_extensions: >-
+      {{ lookup('file', repo + '/common/vscode/extensions.txt')
+         .splitlines()
+         | reject('equalto', '')
+         | list }}
+
+- name: Read installed VS Code extension versions
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/code
+      - --list-extensions
+      - --show-versions
+  register: vscode_installed_extensions
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Install missing VS Code extensions
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/code
+      - --install-extension
+      - "{{ item.split('@')[0] }}"
+  loop: "{{ vscode_pinned_extensions }}"
+  when:
+    - not ansible_check_mode
+    - not (vscode_strict_extension_versions | default(false) | bool)
+    - item.split('@')[0] | lower not in
+      (vscode_installed_extensions.stdout_lines
+       | map('regex_replace', '@.*$', '')
+       | map('lower') | list)
+
+- name: Restore exact VS Code extension versions when requested
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/code
+      - --install-extension
+      - "{{ item }}"
+      - --force
+  loop: "{{ vscode_pinned_extensions }}"
+  when:
+    - not ansible_check_mode
+    - vscode_strict_extension_versions | default(false) | bool
+    - item | lower not in
+      (vscode_installed_extensions.stdout_lines | map('lower') | list)
+
+- name: Read final VS Code extension versions
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/code
+      - --list-extensions
+      - --show-versions
+  register: vscode_final_extensions
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify required VS Code extensions
+  ansible.builtin.assert:
+    that:
+      - item.split('@')[0] | lower in
+        (vscode_final_extensions.stdout_lines
+         | map('regex_replace', '@.*$', '')
+         | map('lower') | list)
+  loop: "{{ vscode_pinned_extensions }}"
+  when: not ansible_check_mode
+
+- name: Verify exact VS Code extension versions when requested
+  ansible.builtin.assert:
+    that:
+      - item | lower in
+        (vscode_final_extensions.stdout_lines | map('lower') | list)
+  loop: "{{ vscode_pinned_extensions }}"
+  when:
+    - not ansible_check_mode
+    - vscode_strict_extension_versions | default(false) | bool

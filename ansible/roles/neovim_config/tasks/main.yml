@@ -1,0 +1,78 @@
+---
+- name: Create Neovim configuration directory
+  ansible.builtin.file:
+    path: "{{ home }}/.config/nvim"
+    state: directory
+    mode: '0755'
+
+- name: Restore Neovim configuration
+  ansible.builtin.copy:
+    src: "{{ repo }}/common/nvim/"
+    dest: "{{ home }}/.config/nvim/"
+    backup: true
+  when: not ansible_check_mode
+
+- name: Read pinned Neovim plugin lockfile
+  ansible.builtin.set_fact:
+    nvim_plugin_lock: >-
+      {{ lookup('file', repo + '/common/nvim/lazy-lock.json')
+         | from_json }}
+  when: restore_nvim_plugins | default(false) | bool
+
+- name: Create LazyVim plugin directory
+  ansible.builtin.file:
+    path: "{{ home }}/.local/share/nvim/lazy"
+    state: directory
+    mode: '0755'
+  when: restore_nvim_plugins | default(false) | bool
+
+- name: Bootstrap pinned lazy.nvim
+  ansible.builtin.git:
+    repo: https://github.com/folke/lazy.nvim.git
+    dest: "{{ home }}/.local/share/nvim/lazy/lazy.nvim"
+    version: "{{ nvim_plugin_lock['lazy.nvim']['commit'] }}"
+    force: false
+  when:
+    - restore_nvim_plugins | default(false) | bool
+    - not ansible_check_mode
+
+- name: Check installed Neovim plugin commits
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - "{{ repo }}/scripts/verify-nvim-plugins.py"
+      - "{{ repo }}/common/nvim/lazy-lock.json"
+      - "{{ home }}/.local/share/nvim/lazy"
+  register: nvim_plugins_check
+  changed_when: false
+  failed_when: nvim_plugins_check.rc not in [0, 1]
+  when:
+    - restore_nvim_plugins | default(false) | bool
+    - not ansible_check_mode
+
+- name: Restore missing or mismatched locked Neovim plugins
+  ansible.builtin.command:
+    argv:
+      - "{{ home }}/.local/bin/nvim"
+      - --headless
+      - "+Lazy! restore"
+      - +qa
+  environment:
+    PATH: "{{ home }}/.local/bin:{{ ansible_facts['env'].PATH }}"
+  when:
+    - restore_nvim_plugins | default(false) | bool
+    - not ansible_check_mode
+    - nvim_plugins_check.rc == 1
+
+- name: Verify restored Neovim plugin commits
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - "{{ repo }}/scripts/verify-nvim-plugins.py"
+      - "{{ repo }}/common/nvim/lazy-lock.json"
+      - "{{ home }}/.local/share/nvim/lazy"
+  register: nvim_plugins_final
+  changed_when: false
+  when:
+    - restore_nvim_plugins | default(false) | bool
+    - not ansible_check_mode

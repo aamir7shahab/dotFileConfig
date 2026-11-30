@@ -1,0 +1,30 @@
+---
+- name: Pop OS 26.04 VS Code user configuration
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    home: "{{ ansible_facts['env'].HOME }}"
+    repo: "{{ playbook_dir }}/.."
+
+  pre_tasks:
+    - name: Read operating system information
+      tags: [always]
+      ansible.builtin.slurp:
+        src: /etc/os-release
+      register: os_release
+
+    - name: Validate Pop OS platform and execution identity
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - "'ID=pop' in (os_release.content | b64decode).splitlines()"
+          - ansible_facts['distribution_version'] == '26.04'
+          - ansible_facts['architecture'] == 'x86_64'
+          - ansible_facts['user_uid'] | int != 0
+
+  roles:
+    - role: vscode_config
+      tags: [vscode_config]

@@ -1,0 +1,38 @@
+---
+- name: Pop OS 26.04 terminal configuration
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  vars_files:
+    - ../os/pop-os/packages.yml
+
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    home: "{{ ansible_facts['env'].HOME }}"
+    repo: "{{ playbook_dir }}/.."
+
+    nerd_fonts_version: '3.4.0'
+    nerd_fonts_sha256: '76f05ff3ace48a464a6ca57977998784ff7bdbb65a6d915d7e401cd3927c493c'
+
+    starship_release_url: 'https://github.com/starship/starship/releases/download/v{{ starship_version }}/starship-x86_64-unknown-linux-musl.tar.gz'
+
+  pre_tasks:
+    - name: Read operating system information
+      tags: [always]
+      ansible.builtin.slurp:
+        src: /etc/os-release
+      register: os_release
+
+    - name: Validate Pop OS platform and execution identity
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - "'ID=pop' in (os_release.content | b64decode).splitlines()"
+          - ansible_facts['distribution_version'] == '26.04'
+          - ansible_facts['architecture'] == 'x86_64'
+          - ansible_facts['user_uid'] | int != 0
+
+  roles:
+    - role: terminal
+      tags: [terminal]

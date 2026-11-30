@@ -1,0 +1,10 @@
+---
+neovim_version: '0.12.4'
+neovim_release_url: "https://github.com/neovim/neovim/releases/download/v{{ neovim_version }}/nvim-linux-x86_64.tar.gz"
+neovim_sha256: '012bf3fcac5ade43914df3f174668bf64d05e049a4f032a388c027b1ebd78628'
+
+tree_sitter_version: '0.26.11'
+tree_sitter_release_url: "https://github.com/tree-sitter/tree-sitter/releases/download/v{{ tree_sitter_version }}/tree-sitter-linux-x64.gz"
+tree_sitter_sha256: '8dac3c89bb632eece700ea7a261ad963b251f2228c4aef3b58458ebea8dbe4eb'
+
+tree_sitter_binary_sha256: '82b19d122364c93c5ea2c918027be03a3a3597c705115241049f2fad85c3c715'

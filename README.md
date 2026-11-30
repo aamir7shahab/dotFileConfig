@@ -39,4 +39,66 @@ System phase stops on failure before user phase starts. Existing shell changes a
 
 ## Ubuntu multi-version support (v1.3, experimental)
 
-Bootstrap detects Ubuntu 26.04 (resolute, GNOME 50) or 26.10 (stonking, GNOME 51). Both phases load the corresponding profile in `os/ubuntu/releases/`. Common packages and dotfiles are shared; release-specific extra packages and Ghostty PPA definitions are separate. Ubuntu repository Ghostty remains the default. Third-party repositories remain opt-in and require independent trust review. On 26.04 the GNOME 51 Mutter and shell-extension configuration groups are intentionally not restored; other captured GNOME preferences are candidates for compatibility testing. Use `-e apply_desktop=false` to skip desktop settings. Never reuse a different Ubuntu release's APT suite. The original captured PPA source is retained as a reference only. Existing unrelated APT sources are not removed or migrated by this script. APT package versions follow the selected OS repositories; exact application versions may differ. Pop!_OS remains unsupported. Clean VM installation and idempotency tests are pending for both Ubuntu releases; 26.10 v1.2 passed partial check mode.
+Bootstrap detects Ubuntu 26.04 (resolute, GNOME 50) or 26.10 (stonking, GNOME 51). Both phases load the corresponding profile in `os/ubuntu/releases/`. Common packages and dotfiles are shared; release-specific extra packages and Ghostty PPA definitions are separate. Ubuntu repository Ghostty remains the default. Third-party repositories remain opt-in and require independent trust review. On 26.04 the GNOME 51 Mutter and shell-extension configuration groups are intentionally not restored; other captured GNOME preferences are candidates for compatibility testing. Use `-e apply_desktop=false` to skip desktop settings. Never reuse a different Ubuntu release's APT suite. The original captured PPA source is retained as a reference only. Existing unrelated APT sources are not removed or migrated by this script. APT package versions follow the selected OS repositories; exact application versions may differ. Pop!_OS uses separate experimental playbooks documented below. Clean VM installation and idempotency tests are pending for both Ubuntu releases; 26.10 v1.2 passed partial check mode.
+
+## Pop!_OS 26.04 LTS (experimental)
+
+Separate localhost playbooks are available for Pop!_OS
+26.04 LTS x86_64 with COSMIC desktop.
+
+Playbook execution order:
+
+1. ansible/pop-os-system.yml — privileged base package installation.
+2. ansible/pop-os-terminal.yml — normal user terminal configuration.
+3. ansible/pop-os-development.yml — normal user development tools.
+4. ansible/pop-os-vscode-system.yml — privileged VS Code installation.
+5. ansible/pop-os-vscode-user.yml — normal user VS Code configuration.
+
+Install ansible-core before running these playbooks.
+Review the entire checkout before execution. Run privileged
+playbooks only from a trusted, reviewed, preferably root-owned
+snapshot. Never execute an untrusted repository as root.
+
+Security controls:
+
+- Pinned release archive checksums.
+- Tree-sitter extracted executable checksum verification.
+- Microsoft APT signing key fingerprint validation.
+- Neovim plugin commit and working-tree verification.
+- Configuration backups before overwriting existing files.
+- Shell history protection.
+- Local secret scanning with Gitleaks.
+
+Neovim plugin restoration is optional:
+-e restore_nvim_plugins=true
+
+VS Code exact extension versions are optional:
+-e vscode_strict_extension_versions=true
+
+Default extension handling avoids forced downgrades.
+Publisher trust and security updates require separate review.
+
+COSMIC customization, fingerprint authentication, hibernation,
+additional vendor applications and endpoint security hardening
+are not included in this experimental profile yet.
+
+### Validation status
+
+Validated on 30 November 2026:
+
+- Pop!_OS 26.04 LTS x86_64 with COSMIC.
+- All five Pop!_OS playbooks executed successfully.
+- All three user-level playbooks passed repeat-run idempotency tests.
+- Both privileged playbooks completed with zero changes and failures
+  on the existing workstation.
+- All 51 locked Neovim plugins passed the configured integrity checks.
+- Microsoft signing key matched the published upstream key.
+- Privileged playbooks tested from a root-owned execution snapshot.
+- APT dependency checks and DPKG audit passed.
+- Gitleaks reported no detected secrets.
+
+Fresh installation testing, repeat-run privileged testing,
+complete plugin provenance verification and comprehensive
+software vulnerability assessment remain pending.
+Secret scanning does not guarantee absence of sensitive information
+or software vulnerabilities. Never publish corporate data.
