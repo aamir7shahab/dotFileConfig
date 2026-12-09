@@ -1,0 +1,121 @@
+---
+- name: Create development binary directories
+  ansible.builtin.file:
+    path: "{{ home }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - .local/bin
+    - .local/opt
+    - ".local/opt/nvim-{{ neovim_version }}"
+    - ".local/opt/tree-sitter-{{ tree_sitter_version }}"
+    - .cache/dotfiles
+
+- name: Download pinned Neovim release
+  ansible.builtin.get_url:
+    url: "{{ neovim_release_url }}"
+    checksum: "sha256:{{ neovim_sha256 }}"
+    dest: "{{ home }}/.cache/dotfiles/nvim-{{ neovim_version }}.tar.gz"
+    mode: '0600'
+  when: not ansible_check_mode
+
+- name: Extract Neovim release
+  ansible.builtin.unarchive:
+    src: "{{ home }}/.cache/dotfiles/nvim-{{ neovim_version }}.tar.gz"
+    dest: "{{ home }}/.local/opt/nvim-{{ neovim_version }}"
+    extra_opts:
+      - --strip-components=1
+    remote_src: true
+  when: not ansible_check_mode
+
+- name: Create Neovim executable symlink
+  ansible.builtin.file:
+    src: "{{ home }}/.local/opt/nvim-{{ neovim_version }}/bin/nvim"
+    dest: "{{ home }}/.local/bin/nvim"
+    state: link
+  when: not ansible_check_mode
+
+- name: Download pinned Tree-sitter release
+  ansible.builtin.get_url:
+    url: "{{ tree_sitter_release_url }}"
+    checksum: "sha256:{{ tree_sitter_sha256 }}"
+    dest: "{{ home }}/.cache/dotfiles/tree-sitter-{{ tree_sitter_version }}.gz"
+    mode: '0600'
+  when: not ansible_check_mode
+
+- name: Check cached Tree-sitter executable
+  ansible.builtin.stat:
+    path: "{{ home }}/.cache/dotfiles/tree-sitter-{{ tree_sitter_version }}"
+    checksum_algorithm: sha256
+  register: tree_sitter_cached
+  when: not ansible_check_mode
+
+- name: Remove mismatched cached Tree-sitter executable
+  ansible.builtin.file:
+    path: "{{ home }}/.cache/dotfiles/tree-sitter-{{ tree_sitter_version }}"
+    state: absent
+  when:
+    - not ansible_check_mode
+    - tree_sitter_cached.stat.exists
+    - tree_sitter_cached.stat.checksum | default('') != tree_sitter_binary_sha256
+
+- name: Extract Tree-sitter executable
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/gzip
+      - -dk
+      - "{{ home }}/.cache/dotfiles/tree-sitter-{{ tree_sitter_version }}.gz"
+    creates: "{{ home }}/.cache/dotfiles/tree-sitter-{{ tree_sitter_version }}"
+  when: not ansible_check_mode
+
+- name: Verify extracted Tree-sitter checksum
+  ansible.builtin.stat:
+    path: "{{ home }}/.cache/dotfiles/tree-sitter-{{ tree_sitter_version }}"
+    checksum_algorithm: sha256
+  register: tree_sitter_extracted
+  when: not ansible_check_mode
+
+- name: Require trusted Tree-sitter executable checksum
+  ansible.builtin.assert:
+    that:
+      - tree_sitter_extracted.stat.checksum == tree_sitter_binary_sha256
+  when: not ansible_check_mode
+
+- name: Install Tree-sitter executable
+  ansible.builtin.copy:
+    src: "{{ home }}/.cache/dotfiles/tree-sitter-{{ tree_sitter_version }}"
+    dest: "{{ home }}/.local/opt/tree-sitter-{{ tree_sitter_version }}/tree-sitter"
+    remote_src: true
+    mode: '0755'
+  when: not ansible_check_mode
+
+- name: Create Tree-sitter executable symlink
+  ansible.builtin.file:
+    src: "{{ home }}/.local/opt/tree-sitter-{{ tree_sitter_version }}/tree-sitter"
+    dest: "{{ home }}/.local/bin/tree-sitter"
+    state: link
+  when: not ansible_check_mode
+
+- name: Verify Neovim version
+  ansible.builtin.command:
+    argv:
+      - "{{ home }}/.local/bin/nvim"
+      - --version
+  register: neovim_check
+  changed_when: false
+  failed_when: >
+    neovim_check.rc != 0 or
+    neovim_check.stdout_lines[0] != ('NVIM v' + neovim_version)
+  when: not ansible_check_mode
+
+- name: Verify Tree-sitter version
+  ansible.builtin.command:
+    argv:
+      - "{{ home }}/.local/bin/tree-sitter"
+      - --version
+  register: tree_sitter_check
+  changed_when: false
+  failed_when: >
+    tree_sitter_check.rc != 0 or
+    tree_sitter_check.stdout.split()[1] != tree_sitter_version
+  when: not ansible_check_mode

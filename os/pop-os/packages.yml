@@ -1,0 +1,42 @@
+---
+base_packages:
+  - git
+  - gh
+  - curl
+  - ca-certificates
+  - gnupg
+  - fontconfig
+  - unzip
+  - zsh
+  - zsh-autosuggestions
+  - zsh-syntax-highlighting
+  - fzf
+  - zoxide
+  - ripgrep
+  - fd-find
+  - ghostty
+  - bat
+  - eza
+  - btop
+  - fastfetch
+  - jq
+  - wl-clipboard
+  - xclip
+  - lazygit
+  - nodejs
+  - npm
+  - python3
+  - python3-venv
+  - build-essential
+  - sqlite3
+  - libsqlite3-dev
+  - imagemagick
+
+fzf_tab_commit: 24105b15714bfec37989ed5c5b6e60f572253019
+starship_version: 1.27.0
+starship_sha256: '10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89'
+
+zsh_config_source: os/pop-os/zsh/.zshrc
+
+ghostty_config_source: os/pop-os/ghostty/config
+starship_config_source: os/pop-os/starship/starship.toml
